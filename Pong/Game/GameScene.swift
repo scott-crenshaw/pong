@@ -161,8 +161,9 @@ class GameScene: SKScene {
 
     private func updateBall(_ dt: CGFloat) {
         var pos = ball.position
-        _ = ballPhysics.update(ballPosition: &pos, dt: dt)
+        let wallBounced = ballPhysics.update(ballPosition: &pos, dt: dt)
         ball.position = pos
+        if wallBounced { SoundManager.shared.playWallHit() }
 
         checkPaddleCollision()
         checkScoring()
@@ -187,6 +188,7 @@ class GameScene: SKScene {
                     let clampedOffset = min(max(offset, -1), 1)
                     ballPhysics.paddleBounce(offset: clampedOffset, towardRight: true)
                     ball.position.x = paddleRight + halfBall
+                    SoundManager.shared.playPaddleHit()
                 }
             }
         }
@@ -205,6 +207,7 @@ class GameScene: SKScene {
                     let clampedOffset = min(max(offset, -1), 1)
                     ballPhysics.paddleBounce(offset: clampedOffset, towardRight: false)
                     ball.position.x = paddleLeft - halfBall
+                    SoundManager.shared.playPaddleHit()
                 }
             }
         }
@@ -215,6 +218,7 @@ class GameScene: SKScene {
 
         // Ball passed left edge — AI scores
         if ball.position.x - halfBall <= 0 {
+            SoundManager.shared.playScore()
             if gameState.aiScored() {
                 showMessage("AI WINS! PRESS SPACE")
             }
@@ -224,6 +228,7 @@ class GameScene: SKScene {
 
         // Ball passed right edge — Player scores
         if ball.position.x + halfBall >= Constants.sceneWidth {
+            SoundManager.shared.playScore()
             if gameState.playerScored() {
                 showMessage("YOU WIN! PRESS SPACE")
             }
