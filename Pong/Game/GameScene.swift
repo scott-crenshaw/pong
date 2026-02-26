@@ -22,6 +22,7 @@ class GameScene: SKScene {
     // Game state
     var ballPhysics = BallPhysics()
     var gameState = GameStateManager()
+    var aiController = AIController()
     var lastUpdateTime: TimeInterval = 0
 
     override func didMove(to view: SKView) {
@@ -82,6 +83,7 @@ class GameScene: SKScene {
         case .gameOver:
             gameState.reset()
             gameState.startGame()
+            aiController.reset()
             hideMessage()
             resetBallToCenter()
             updateScoreDisplay()
@@ -115,6 +117,7 @@ class GameScene: SKScene {
         lastUpdateTime = currentTime
 
         updatePlayerPaddle(dt)
+        updateAIPaddle(dt)
 
         switch gameState.state {
         case .waitingToStart, .gameOver:
@@ -145,6 +148,15 @@ class GameScene: SKScene {
             if downPressed { newY -= Constants.paddleSpeed * dt }
             playerPaddle.position.y = min(max(newY, minY), maxY)
         }
+    }
+
+    private func updateAIPaddle(_ dt: CGFloat) {
+        aiPaddle.position.y = aiController.update(
+            paddleY: aiPaddle.position.y,
+            ballPosition: ball.position,
+            ballVelocity: ballPhysics.velocity,
+            ballSpeed: ballPhysics.currentSpeed,
+            dt: dt)
     }
 
     private func updateBall(_ dt: CGFloat) {
