@@ -11,6 +11,7 @@ class GameScene: SKScene {
 
     let playerScoreLabel = SKLabelNode(fontNamed: "Courier-Bold")
     let aiScoreLabel = SKLabelNode(fontNamed: "Courier-Bold")
+    let messageLabel = SKLabelNode(fontNamed: "Courier-Bold")
 
     // Input state
     var upPressed = false
@@ -18,9 +19,9 @@ class GameScene: SKScene {
     var playerPaddleTargetY: CGFloat = Constants.sceneHeight / 2
     var useMouseInput = false
 
-    // Ball physics
+    // Game state
     var ballPhysics = BallPhysics()
-    var ballInPlay = false
+    var gameState = GameStateManager()
     var lastUpdateTime: TimeInterval = 0
 
     override func didMove(to view: SKView) {
@@ -30,9 +31,10 @@ class GameScene: SKScene {
         setupBall()
         setupCenterLine()
         setupScoreLabels()
+        setupMessageLabel()
 
-        // Enable mouse tracking
         view.window?.acceptsMouseMovedEvents = true
+        showMessage("PRESS SPACE TO START")
     }
 
     // MARK: - Keyboard Input
@@ -46,10 +48,7 @@ class GameScene: SKScene {
             downPressed = true
             useMouseInput = false
         case 49: // Space bar
-            if !ballInPlay {
-                ballPhysics.serve(towardRight: Bool.random())
-                ballInPlay = true
-            }
+            handleSpacePress()
         default:
             break
         }
@@ -71,6 +70,39 @@ class GameScene: SKScene {
         useMouseInput = true
     }
 
+    // MARK: - Game Flow
+
+    private func handleSpacePress() {
+        switch gameState.state {
+        case .waitingToStart:
+            gameState.startGame()
+            hideMessage()
+            resetBallToCenter()
+            updateScoreDisplay()
+        case .gameOver:
+            gameState.reset()
+            gameState.startGame()
+            hideMessage()
+            resetBallToCenter()
+            updateScoreDisplay()
+            resetPaddlesToCenter()
+        default:
+            break
+        }
+    }
+
+    private func resetBallToCenter() {
+        ball.position = CGPoint(
+            x: Constants.sceneWidth / 2,
+            y: Constants.sceneHeight / 2)
+        ballPhysics.reset()
+    }
+
+    private func resetPaddlesToCenter() {
+        playerPaddle.position.y = Constants.sceneHeight / 2
+        aiPaddle.position.y = Constants.sceneHeight / 2
+    }
+
     // MARK: - Update Loop
 
     override func update(_ currentTime: TimeInterval) {
@@ -83,7 +115,21 @@ class GameScene: SKScene {
         lastUpdateTime = currentTime
 
         updatePlayerPaddle(dt)
-        updateBall(dt)
+
+        switch gameState.state {
+        case .waitingToStart, .gameOver:
+            break
+        case .serving:
+            let result = gameState.updateServe(dt: TimeInterval(dt))
+            if result.ready {
+                ballPhysics.serve(towardRight: result.towardRight)
+            }
+        case .playing:
+            updateBall(dt)
+        case .scored(let towardRight):
+            gameState.beginServe(towardRight: towardRight)
+            resetBallToCenter()
+        }
     }
 
     private func updatePlayerPaddle(_ dt: CGFloat) {
@@ -92,10 +138,8 @@ class GameScene: SKScene {
         let maxY = Constants.sceneHeight - halfPaddle
 
         if useMouseInput {
-            // Snap to mouse Y, clamped
             playerPaddle.position.y = min(max(playerPaddleTargetY, minY), maxY)
         } else {
-            // Keyboard: constant velocity
             var newY = playerPaddle.position.y
             if upPressed { newY += Constants.paddleSpeed * dt }
             if downPressed { newY -= Constants.paddleSpeed * dt }
@@ -104,12 +148,12 @@ class GameScene: SKScene {
     }
 
     private func updateBall(_ dt: CGFloat) {
-        guard ballInPlay else { return }
         var pos = ball.position
         _ = ballPhysics.update(ballPosition: &pos, dt: dt)
         ball.position = pos
 
         checkPaddleCollision()
+        checkScoring()
     }
 
     private func checkPaddleCollision() {
@@ -117,7 +161,7 @@ class GameScene: SKScene {
         let halfPaddleH = Constants.paddleHeight / 2
         let halfPaddleW = Constants.paddleWidth / 2
 
-        // Player paddle (left side) — ball moving left
+        // Player paddle (left side)
         if ballPhysics.velocity.x < 0 {
             let paddleRight = playerPaddle.position.x + halfPaddleW
             let paddleLeft = playerPaddle.position.x - halfPaddleW
@@ -135,7 +179,7 @@ class GameScene: SKScene {
             }
         }
 
-        // AI paddle (right side) — ball moving right
+        // AI paddle (right side)
         if ballPhysics.velocity.x > 0 {
             let paddleLeft = aiPaddle.position.x - halfPaddleW
             let paddleRight = aiPaddle.position.x + halfPaddleW
@@ -152,6 +196,43 @@ class GameScene: SKScene {
                 }
             }
         }
+    }
+
+    private func checkScoring() {
+        let halfBall = Constants.ballSize / 2
+
+        // Ball passed left edge — AI scores
+        if ball.position.x - halfBall <= 0 {
+            if gameState.aiScored() {
+                showMessage("AI WINS! PRESS SPACE")
+            }
+            updateScoreDisplay()
+            return
+        }
+
+        // Ball passed right edge — Player scores
+        if ball.position.x + halfBall >= Constants.sceneWidth {
+            if gameState.playerScored() {
+                showMessage("YOU WIN! PRESS SPACE")
+            }
+            updateScoreDisplay()
+        }
+    }
+
+    private func updateScoreDisplay() {
+        playerScoreLabel.text = "\(gameState.playerScore)"
+        aiScoreLabel.text = "\(gameState.aiScore)"
+    }
+
+    // MARK: - Message Display
+
+    private func showMessage(_ text: String) {
+        messageLabel.text = text
+        messageLabel.isHidden = false
+    }
+
+    private func hideMessage() {
+        messageLabel.isHidden = true
     }
 
     // MARK: - Setup
@@ -206,5 +287,15 @@ class GameScene: SKScene {
             x: Constants.sceneWidth / 2 + Constants.scoreXOffset,
             y: Constants.scoreYPosition)
         addChild(aiScoreLabel)
+    }
+
+    private func setupMessageLabel() {
+        messageLabel.fontSize = 24
+        messageLabel.fontColor = .white
+        messageLabel.position = CGPoint(
+            x: Constants.sceneWidth / 2,
+            y: Constants.sceneHeight / 2 - 40)
+        messageLabel.isHidden = true
+        addChild(messageLabel)
     }
 }
