@@ -18,6 +18,11 @@ class GameScene: SKScene {
     var playerPaddleTargetY: CGFloat = Constants.sceneHeight / 2
     var useMouseInput = false
 
+    // Ball physics
+    var ballPhysics = BallPhysics()
+    var ballInPlay = false
+    var lastUpdateTime: TimeInterval = 0
+
     override func didMove(to view: SKView) {
         backgroundColor = .black
 
@@ -40,6 +45,11 @@ class GameScene: SKScene {
         case 125: // Down arrow
             downPressed = true
             useMouseInput = false
+        case 49: // Space bar
+            if !ballInPlay {
+                ballPhysics.serve(towardRight: Bool.random())
+                ballInPlay = true
+            }
         default:
             break
         }
@@ -64,11 +74,19 @@ class GameScene: SKScene {
     // MARK: - Update Loop
 
     override func update(_ currentTime: TimeInterval) {
-        updatePlayerPaddle(currentTime)
+        let dt: CGFloat
+        if lastUpdateTime == 0 {
+            dt = 1.0 / 60.0
+        } else {
+            dt = CGFloat(currentTime - lastUpdateTime)
+        }
+        lastUpdateTime = currentTime
+
+        updatePlayerPaddle(dt)
+        updateBall(dt)
     }
 
-    private func updatePlayerPaddle(_ currentTime: TimeInterval) {
-        let dt: CGFloat = 1.0 / 60.0  // fixed timestep for now
+    private func updatePlayerPaddle(_ dt: CGFloat) {
         let halfPaddle = Constants.paddleHeight / 2
         let minY = halfPaddle
         let maxY = Constants.sceneHeight - halfPaddle
@@ -83,6 +101,13 @@ class GameScene: SKScene {
             if downPressed { newY -= Constants.paddleSpeed * dt }
             playerPaddle.position.y = min(max(newY, minY), maxY)
         }
+    }
+
+    private func updateBall(_ dt: CGFloat) {
+        guard ballInPlay else { return }
+        var pos = ball.position
+        _ = ballPhysics.update(ballPosition: &pos, dt: dt)
+        ball.position = pos
     }
 
     // MARK: - Setup
