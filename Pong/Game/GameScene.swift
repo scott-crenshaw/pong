@@ -108,6 +108,50 @@ class GameScene: SKScene {
         var pos = ball.position
         _ = ballPhysics.update(ballPosition: &pos, dt: dt)
         ball.position = pos
+
+        checkPaddleCollision()
+    }
+
+    private func checkPaddleCollision() {
+        let halfBall = Constants.ballSize / 2
+        let halfPaddleH = Constants.paddleHeight / 2
+        let halfPaddleW = Constants.paddleWidth / 2
+
+        // Player paddle (left side) — ball moving left
+        if ballPhysics.velocity.x < 0 {
+            let paddleRight = playerPaddle.position.x + halfPaddleW
+            let paddleLeft = playerPaddle.position.x - halfPaddleW
+            let ballLeft = ball.position.x - halfBall
+
+            if ballLeft <= paddleRight && ball.position.x > paddleLeft {
+                let paddleTop = playerPaddle.position.y + halfPaddleH
+                let paddleBottom = playerPaddle.position.y - halfPaddleH
+                if ball.position.y >= paddleBottom && ball.position.y <= paddleTop {
+                    let offset = (ball.position.y - playerPaddle.position.y) / halfPaddleH
+                    let clampedOffset = min(max(offset, -1), 1)
+                    ballPhysics.paddleBounce(offset: clampedOffset, towardRight: true)
+                    ball.position.x = paddleRight + halfBall
+                }
+            }
+        }
+
+        // AI paddle (right side) — ball moving right
+        if ballPhysics.velocity.x > 0 {
+            let paddleLeft = aiPaddle.position.x - halfPaddleW
+            let paddleRight = aiPaddle.position.x + halfPaddleW
+            let ballRight = ball.position.x + halfBall
+
+            if ballRight >= paddleLeft && ball.position.x < paddleRight {
+                let paddleTop = aiPaddle.position.y + halfPaddleH
+                let paddleBottom = aiPaddle.position.y - halfPaddleH
+                if ball.position.y >= paddleBottom && ball.position.y <= paddleTop {
+                    let offset = (ball.position.y - aiPaddle.position.y) / halfPaddleH
+                    let clampedOffset = min(max(offset, -1), 1)
+                    ballPhysics.paddleBounce(offset: clampedOffset, towardRight: false)
+                    ball.position.x = paddleLeft - halfBall
+                }
+            }
+        }
     }
 
     // MARK: - Setup
