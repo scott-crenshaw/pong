@@ -12,6 +12,12 @@ class GameScene: SKScene {
     let playerScoreLabel = SKLabelNode(fontNamed: "Courier-Bold")
     let aiScoreLabel = SKLabelNode(fontNamed: "Courier-Bold")
 
+    // Input state
+    var upPressed = false
+    var downPressed = false
+    var playerPaddleTargetY: CGFloat = Constants.sceneHeight / 2
+    var useMouseInput = false
+
     override func didMove(to view: SKView) {
         backgroundColor = .black
 
@@ -19,7 +25,67 @@ class GameScene: SKScene {
         setupBall()
         setupCenterLine()
         setupScoreLabels()
+
+        // Enable mouse tracking
+        view.window?.acceptsMouseMovedEvents = true
     }
+
+    // MARK: - Keyboard Input
+
+    override func keyDown(with event: NSEvent) {
+        switch event.keyCode {
+        case 126: // Up arrow
+            upPressed = true
+            useMouseInput = false
+        case 125: // Down arrow
+            downPressed = true
+            useMouseInput = false
+        default:
+            break
+        }
+    }
+
+    override func keyUp(with event: NSEvent) {
+        switch event.keyCode {
+        case 126: upPressed = false
+        case 125: downPressed = false
+        default: break
+        }
+    }
+
+    // MARK: - Mouse Input
+
+    override func mouseMoved(with event: NSEvent) {
+        let location = event.location(in: self)
+        playerPaddleTargetY = location.y
+        useMouseInput = true
+    }
+
+    // MARK: - Update Loop
+
+    override func update(_ currentTime: TimeInterval) {
+        updatePlayerPaddle(currentTime)
+    }
+
+    private func updatePlayerPaddle(_ currentTime: TimeInterval) {
+        let dt: CGFloat = 1.0 / 60.0  // fixed timestep for now
+        let halfPaddle = Constants.paddleHeight / 2
+        let minY = halfPaddle
+        let maxY = Constants.sceneHeight - halfPaddle
+
+        if useMouseInput {
+            // Snap to mouse Y, clamped
+            playerPaddle.position.y = min(max(playerPaddleTargetY, minY), maxY)
+        } else {
+            // Keyboard: constant velocity
+            var newY = playerPaddle.position.y
+            if upPressed { newY += Constants.paddleSpeed * dt }
+            if downPressed { newY -= Constants.paddleSpeed * dt }
+            playerPaddle.position.y = min(max(newY, minY), maxY)
+        }
+    }
+
+    // MARK: - Setup
 
     private func setupPaddles() {
         playerPaddle.position = CGPoint(
