@@ -15,6 +15,7 @@
 		A10000010000000000000006 /* GameState.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000006 /* GameState.swift */; };
 		A10000010000000000000007 /* SoundManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000007 /* SoundManager.swift */; };
 		A10000010000000000000008 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000008 /* Assets.xcassets */; };
+		A10000010000000000000009 /* main.swift in Sources */ = {isa = PBXBuildFile; fileRef = A20000010000000000000012 /* main.swift */; };
 		A1000001000000000000T001 /* BallPhysicsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000T001 /* BallPhysicsTests.swift */; };
 		A1000001000000000000T002 /* CollisionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000T002 /* CollisionTests.swift */; };
 		A1000001000000000000T003 /* ScoringTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2000001000000000000T003 /* ScoringTests.swift */; };
@@ -44,6 +45,7 @@
 		A20000010000000000000009 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		A20000010000000000000010 /* Pong.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Pong.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000010000000000000011 /* PongTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PongTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000010000000000000012 /* main.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = main.swift; sourceTree = "<group>"; };
 		A2000001000000000000T001 /* BallPhysicsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BallPhysicsTests.swift; sourceTree = "<group>"; };
 		A2000001000000000000T002 /* CollisionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CollisionTests.swift; sourceTree = "<group>"; };
 		A2000001000000000000T003 /* ScoringTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoringTests.swift; sourceTree = "<group>"; };
@@ -93,6 +95,7 @@
 		A70000010000000000000003 /* App */ = {
 			isa = PBXGroup;
 			children = (
+				A20000010000000000000012 /* main.swift */,
 				A20000010000000000000001 /* AppDelegate.swift */,
 			);
 			path = App;
@@ -229,6 +232,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A10000010000000000000009 /* main.swift in Sources */,
 				A10000010000000000000001 /* AppDelegate.swift in Sources */,
 				A10000010000000000000002 /* GameScene.swift in Sources */,
 				A10000010000000000000003 /* Constants.swift in Sources */,

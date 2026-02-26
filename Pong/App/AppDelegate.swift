@@ -1,12 +1,13 @@
 import Cocoa
 import SpriteKit
 
-@main
 class AppDelegate: NSObject, NSApplicationDelegate {
 
     var window: NSWindow!
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        NSApp.setActivationPolicy(.regular)
+
         let windowSize = NSSize(width: 800, height: 600)
 
         window = NSWindow(
@@ -27,6 +28,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
 
         window.contentView = skView
         window.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
