@@ -19,6 +19,9 @@ xcuserdata/
 .AppleDouble
 .LSOverride
 
+# Project docs (private)
+docs/
+
 # Swift Package Manager
 .build/
 Packages/
